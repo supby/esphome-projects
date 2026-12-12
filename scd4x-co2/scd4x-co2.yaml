@@ -76,6 +76,11 @@ sensor:
     # Automatic self-calibration (enable only in well-ventilated spaces
     # that reach fresh-air CO2 levels ~400 ppm regularly)
     automatic_self_calibration: true
+    # Compensates self-heating from the ESP8266 and the sensor itself.
+    # Calibrated against a room thermometer (31°C shown with the default
+    # 4°C offset vs 22°C actual). Also corrects humidity. Re-calibrate if
+    # the sensor's position relative to the ESP changes.
+    temperature_offset: 13°C
     update_interval: 20s
 
   # WiFi Signal Strength

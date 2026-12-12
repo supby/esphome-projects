@@ -63,6 +63,9 @@ Both devices share the same I2C bus; connect them in parallel.
 - **Update Interval**: 20s
 - **Watchdog**: if no CO2 reading arrives for 3 minutes, the device reboots
   itself (recovers from the sensor missing its start command after a USB reset)
+- **Temperature offset**: 13°C, calibrated against a room thermometer to
+  cancel heat from the ESP8266. The sensor uses it to correct humidity too.
+  Re-calibrate if you move the sensor or change the enclosure
 - **Automatic Self-Calibration (ASC)**: enabled by default — only effective if
   the sensor regularly sees fresh outdoor air (~400 ppm). Disable it in the YAML
   for enclosed spaces to avoid drift.
