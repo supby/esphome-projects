@@ -41,7 +41,7 @@ wifi:
 # Captive portal for easy configuration when in AP mode
 captive_portal:
 
-# I2C Configuration for SCD4x sensor
+# I2C Configuration for SCD4x sensor and SSD1306 OLED (shared bus)
 # D1 Mini default I2C pins: SDA on GPIO4 (D2), SCL on GPIO5 (D1)
 i2c:
   sda: GPIO4  # D2
@@ -103,6 +103,49 @@ text_sensor:
 binary_sensor:
   - platform: status
     name: "Status"
+
+# Fonts for the OLED (downloaded from Google Fonts at compile time)
+font:
+  - file: "gfonts://Roboto"
+    id: font_small
+    size: 12
+  - file: "gfonts://Roboto@500"
+    id: font_large
+    size: 30
+    glyphs: "0123456789-"
+
+# 0.96" SSD1306 128x64 I2C OLED
+display:
+  - platform: ssd1306_i2c
+    model: "SSD1306 128x64"
+    address: 0x3C
+    update_interval: 5s
+    lambda: |-
+      // Header: WiFi status on the left, air quality rating on the right
+      auto *wifi = wifi::global_wifi_component;
+      const char *net = wifi->is_connected() ? "WiFi" : wifi->is_ap_active() ? "AP mode" : "No WiFi";
+      it.print(0, 0, id(font_small), net);
+      if (id(co2).has_state()) {
+        float c = id(co2).state;
+        const char *rating = c < 800 ? "Good" : c < 1200 ? "Fair" : c < 2000 ? "Poor" : "Bad";
+        it.print(it.get_width(), 0, id(font_small), TextAlign::TOP_RIGHT, rating);
+      }
+
+      // Large CO2 reading in the middle
+      if (id(co2).has_state()) {
+        it.printf(it.get_width() / 2, 32, id(font_large), TextAlign::CENTER, "%.0f", id(co2).state);
+      } else {
+        it.print(it.get_width() / 2, 32, id(font_large), TextAlign::CENTER, "---");
+      }
+
+      // Footer: temperature, unit label and humidity
+      it.print(it.get_width() / 2, it.get_height(), id(font_small), TextAlign::BOTTOM_CENTER, "ppm");
+      if (id(temperature).has_state()) {
+        it.printf(0, it.get_height(), id(font_small), TextAlign::BOTTOM_LEFT, "%.1f°C", id(temperature).state);
+      }
+      if (id(humidity).has_state()) {
+        it.printf(it.get_width(), it.get_height(), id(font_small), TextAlign::BOTTOM_RIGHT, "%.0f%%", id(humidity).state);
+      }
 
 # Optional: Button to restart the device remotely
 button:
