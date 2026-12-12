@@ -47,7 +47,8 @@ i2c:
   sda: GPIO4  # D2
   scl: GPIO5  # D1
   scan: true
-  frequency: 50kHz
+  # 100kHz keeps OLED redraws short (~150ms) and is within the SCD4x's range
+  frequency: 100kHz
 
 # SCD4x CO2 / Temperature / Humidity Sensor
 # Supports SCD40 and SCD41
@@ -60,6 +61,7 @@ sensor:
       icon: "mdi:molecule-co2"
       on_value:
         then:
+          - lambda: 'id(last_co2_ms) = millis();'
           - logger.log:
               format: "CO2: %.0f ppm"
               args: ['x']
@@ -103,6 +105,29 @@ text_sensor:
 binary_sensor:
   - platform: status
     name: "Status"
+
+# Time of the last CO2 reading, used by the watchdog below
+globals:
+  - id: last_co2_ms
+    type: uint32_t
+    initial_value: '0'
+
+# Watchdog: if the SCD4x hasn't delivered a reading for 3 minutes (e.g. its
+# start command was lost on a stuck I2C bus after a USB reset), reboot.
+# A software reboot happens between I2C transfers, so the sensor setup
+# succeeds on the next boot.
+interval:
+  - interval: 30s
+    then:
+      - if:
+          condition:
+            lambda: 'return millis() - id(last_co2_ms) > 180000;'
+          then:
+            - logger.log:
+                level: WARN
+                format: "No CO2 reading for 3 minutes, restarting"
+            - delay: 1s
+            - lambda: 'App.safe_reboot();'
 
 # Fonts for the OLED (downloaded from Google Fonts at compile time)
 font:

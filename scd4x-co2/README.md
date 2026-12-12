@@ -58,9 +58,11 @@ Both devices share the same I2C bus; connect them in parallel.
 
 ### Sensor
 - **Platform**: `scd4x` (SCD40/SCD41)
-- **Interface**: I2C — SDA on GPIO4 (D2), SCL on GPIO5 (D1)
+- **Interface**: I2C at 100kHz — SDA on GPIO4 (D2), SCL on GPIO5 (D1)
 - **Readings**: CO2 (ppm), temperature (°C), humidity (%)
 - **Update Interval**: 20s
+- **Watchdog**: if no CO2 reading arrives for 3 minutes, the device reboots
+  itself (recovers from the sensor missing its start command after a USB reset)
 - **Automatic Self-Calibration (ASC)**: enabled by default — only effective if
   the sensor regularly sees fresh outdoor air (~400 ppm). Disable it in the YAML
   for enclosed spaces to avoid drift.
