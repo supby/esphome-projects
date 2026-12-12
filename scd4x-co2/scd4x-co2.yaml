@@ -74,7 +74,7 @@ sensor:
     # Automatic self-calibration (enable only in well-ventilated spaces
     # that reach fresh-air CO2 levels ~400 ppm regularly)
     automatic_self_calibration: true
-    update_interval: 60s
+    update_interval: 20s
 
   # WiFi Signal Strength
   - platform: wifi_signal
