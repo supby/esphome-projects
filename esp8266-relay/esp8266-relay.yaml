@@ -1,5 +1,10 @@
+# Set per device in secrets.yaml. Must be unique on the network: it is the
+# mDNS hostname, the MQTT topic prefix and the fallback hotspot name.
+substitutions:
+  device_name: !secret device_name
+
 esphome:
-  name: esp8266-relay
+  name: ${device_name}
 
 esp8266:
   board: nodemcuv2
@@ -16,6 +21,13 @@ mqtt:
   port: !secret mqtt_port
   username: !secret mqtt_user
   password: !secret mqtt_password
+  discovery: true
+  discovery_prefix: homeassistant
+  # The default IDs are the same on every device, so two relays would clash
+  discovery_unique_id_generator: mac
+  # Don't reboot (default: after 15min) when the broker is down: a reboot
+  # could briefly drop the relay. MQTT keeps reconnecting on its own.
+  reboot_timeout: 0s
 
 # OTA Updates
 ota:
@@ -29,8 +41,12 @@ wifi:
 
   # Enable fallback hotspot (soft AP) when WiFi connection fails
   ap:
-    ssid: "ESP8266-Relay Fallback"
-    password: "12345678"
+    ssid: "${device_name} Fallback"
+    password: !secret ap_password
+
+# Announce the device as <device_name>.local
+mdns:
+  disabled: false
 
 # Captive portal for easy configuration when in AP mode
 captive_portal:
@@ -43,6 +59,32 @@ switch:
     id: relay_1
     restore_mode: RESTORE_DEFAULT_OFF
     on_turn_on:
-      - logger.log: "Relay turned ON"
+      - logger.log:
+          level: INFO
+          format: "Relay turned ON"
     on_turn_off:
-      - logger.log: "Relay turned OFF"
+      - logger.log:
+          level: INFO
+          format: "Relay turned OFF"
+
+# Diagnostics
+binary_sensor:
+  - platform: status
+    name: "Status"
+
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 60s
+  - platform: uptime
+    name: "Uptime"
+    update_interval: 60s
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: "IP Address"
+
+button:
+  - platform: restart
+    name: "Restart"

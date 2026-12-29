@@ -24,6 +24,7 @@ ESPHome configuration for ESP8266 with relay control via MQTT and WiFi fallback 
    ```
 
 2. **Edit secrets.yaml** with your credentials:
+   - Device name (must be unique for each relay)
    - WiFi SSID and password
    - MQTT broker IP, port, username, and password
    - OTA password
@@ -45,8 +46,11 @@ ESPHome configuration for ESP8266 with relay control via MQTT and WiFi fallback 
 ### WiFi Behavior
 - Attempts to connect to configured WiFi network
 - If connection fails, starts Soft AP mode
-- **AP SSID**: "ESP8266-Relay Fallback"
+- **AP SSID**: "<device_name> Fallback"
 - **Captive Portal**: Enabled for easy reconfiguration
+
+### mDNS
+- The device is reachable at `<device_name>.local`
 
 ### MQTT Control
 Send commands to control the relay:
@@ -55,6 +59,6 @@ Send commands to control the relay:
 
 ## Troubleshooting
 
-- If WiFi doesn't connect, the device will start a hotspot named "ESP8266-Relay Fallback"
+- If WiFi doesn't connect, the device will start a hotspot named "<device_name> Fallback"
 - Connect to this hotspot and navigate to 192.168.4.1 for configuration
 - Check logs via serial monitor for debugging information
